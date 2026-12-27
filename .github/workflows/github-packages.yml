@@ -1,0 +1,73 @@
+name: Publish BloodKit to GitHub Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag with the Node archive
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'luizsdev/BloodKit' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'release' && contains(join(github.event.release.assets.*.name, ','), '.tgz')))
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Verify Node release archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          file="bloodkit-${TAG#v}.tgz"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > release.json
+          jq -e '.draft == false' release.json
+          digest=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' release.json)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$file"
+          echo "${digest#sha256:}  $file" | sha256sum --check --strict
+          mkdir pkg
+          tar -xzf "$file" -C pkg --strip-components=1
+          echo "channel=$(jq -r 'if .prerelease then "next" else "latest" end' release.json)" >> "$GITHUB_OUTPUT"
+        id: archive
+
+      - name: Prepare scoped copy
+        working-directory: pkg
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json'));
+          if (pkg.name !== 'bloodkit' || 'v' + pkg.version !== process.env.TAG)
+            throw new Error('Unexpected package name or version');
+          pkg.name = '@luizsdev/bloodkit';
+          pkg.repository = {type: 'git', url: 'git+https://github.com/luizsdev/BloodKit.git'};
+          pkg.publishConfig = {registry: 'https://npm.pkg.github.com'};
+          pkg.readme = fs.readFileSync('README.md', 'utf8')
+            .replace('## Install from npm', '## Install from GitHub Packages')
+            .replace('npm install bloodkit', 'npm config set @luizsdev:registry https://npm.pkg.github.com\nnpm install @luizsdev/bloodkit')
+            .replaceAll("'bloodkit", "'@luizsdev/bloodkit")
+            .replaceAll('"bloodkit', '"@luizsdev/bloodkit');
+          fs.writeFileSync('README.md', pkg.readme);
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+          JS
+
+      - name: Publish only to GitHub Packages
+        working-directory: pkg
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ steps.archive.outputs.channel }}
+        run: |
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc"
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm publish --ignore-scripts --registry=https://npm.pkg.github.com --tag "$CHANNEL"
