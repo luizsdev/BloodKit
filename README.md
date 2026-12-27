@@ -3,9 +3,9 @@
 [![npm version](https://img.shields.io/npm/v/bloodkit.svg)](https://www.npmjs.com/package/bloodkit)
 [![PyPI version](https://img.shields.io/badge/PyPI-0.1.2-blue.svg)](https://pypi.org/project/bloodkit/)
 
-**BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native packages for Node.js, Python and C, three Swift packages and one experimental gesture simulator.
+**BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native modules for Swift, Node.js, Python and C, three additional Swift packages and one experimental gesture simulator.
 
-[JavaScript](#javascript) · [TypeScript](#typescript) · [Python](#python-39) · [Build from source](#native-packages) · [C](#use-the-c-abi) · [Swift](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
+[Swift Package Manager](#bloodkit-for-swiftpm) · [JavaScript](#javascript) · [TypeScript](#typescript) · [Python](#python-39) · [Build from source](#native-packages) · [C](#use-the-c-abi) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
 
 ## Prebuilt for macOS 15+ on Apple Silicon
 
@@ -70,7 +70,7 @@ For any module, replace the Node example's local import with `require('bloodkit/
 
 See the [Python build and release guide](PYPI.md) for source requirements and verification.
 
-The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0.1.0) includes the original Python wheel and Node.js archive. To verify a v0.1.0 download, save [SHA256SUMS](https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/SHA256SUMS) alongside it and compare its entry with `shasum -a 256 <filename>`. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. Swift packages and StrutMotion remain separate.
+The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0.1.0) includes the original Python wheel and Node.js archive. To verify a v0.1.0 download, save [SHA256SUMS](https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/SHA256SUMS) alongside it and compare its entry with `shasum -a 256 <filename>`. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. The Swift package uses its own static XCFramework. StrutMotion remains separate.
 
 ## Native packages
 
@@ -229,6 +229,39 @@ These experimental packages share the repository [MIT license](LICENSE). When re
 
 ## Swift packages
 
+### BloodKit for SwiftPM
+
+BloodKit bundles all 46 modules in one static XCFramework for **Swift 6+, macOS 15+ and Apple Silicon**. No Blood compiler or separate runtime installation is required.
+
+In Xcode, choose **File → Add Package Dependencies**, paste
+`https://github.com/luizsdev/BloodKit.git`, select **Exact Version** `0.2.0`,
+and add the **BloodKit** product to your app target.
+
+For a SwiftPM project, add the dependency and target product in `Package.swift`:
+
+```swift
+// In the package's dependencies array
+.package(url: "https://github.com/luizsdev/BloodKit.git", exact: "0.2.0")
+
+// In the target's dependencies array
+.product(name: "BloodKit", package: "BloodKit")
+```
+
+Use the same import for every module.
+
+```swift
+import BloodKit
+
+let edits = try TextDistance.distance("kitten", "sitting")  // 3
+let offsets = try LineIndex.starts("one\ntwo")             // [0, 4]
+let peaks = try PeakView.peaks([-5, 9, 4, -1], block: 3)    // [-5, 9, -1, -1]
+```
+
+Run `swift run --package-path Examples/SwiftDemo -c release Demo` from this checkout.
+See the [Swift integration guide and API index](SWIFT.md). The unified package starts at [v0.2.0](https://github.com/luizsdev/BloodKit/releases/tag/v0.2.0).
+
+### Standalone Swift libraries
+
 All three Swift packages ship with a compiled Blood kernel and a Swift implementation. You can use them without installing the Blood compiler.
 
 | I want to… | Package | Default on Apple Silicon, macOS 15+ |
@@ -237,7 +270,7 @@ All three Swift packages ship with a compiled Blood kernel and a Swift implement
 | Pick objects under a cursor or select a region on a canvas | [RectIndex](https://github.com/luizsdev/RectIndex) | Swift, with optional Blood |
 | Find what changed in a window after a UI action | [WindowDelta](https://github.com/luizsdev/WindowDelta) | Blood SIMD with Swift fallback |
 
-### Swift quick start
+### RectIndex quick start
 
 In Xcode, choose **File → Add Package Dependencies** and paste the URL of an individual repository. For example, add the following dependency to Package.swift and link the RectIndex product.
 
