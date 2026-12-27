@@ -4,9 +4,41 @@
 
 [Node.js](#nodejs) · [Python](#try-one-in-python) · [C](#use-the-c-abi) · [Swift](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
 
+## Prebuilt for macOS 15+ on Apple Silicon
+
+Install all 46 native BloodKit modules without a compiler. Pick the command for your runtime. These archives are hosted on GitHub Releases.
+
+### Node.js 20+
+
+```sh
+npm install https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/bloodkit-0.1.0.tgz
+```
+
+```js
+const distance = require('bloodkit/TextDistance');
+console.log(distance('kitten', 'sitting')[0]); // 3n
+```
+
+### Python 3.9+
+
+Use a virtual environment.
+
+```sh
+python3 -m pip install https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/bloodkit-0.1.0-py3-none-macosx_15_0_arm64.whl
+```
+
+```python
+from bloodkit.textdistance import distance
+print(distance("kitten", "sitting"))  # 3
+```
+
+For any module, replace the Node example's local import with `require('bloodkit/PackageName')` or prefix the Python example's import with `bloodkit.`. For example, use `from bloodkit.grayplane import run`.
+
+Both archives include runtime notices. SHA256SUMS covers the two downloads. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. Swift packages and StrutMotion remain separate.
+
 ## Native packages
 
-Each package contains a Blood kernel, a C header generator, Python bindings and a synchronous Node-API addon. Build individual packages from source. The native kernels have no dependency on Swift or Apple frameworks.
+Each package contains a Blood kernel, a C header generator, Python bindings and a synchronous Node-API addon. The instructions below cover building individual packages from source. The native kernels have no dependency on Swift or Apple frameworks.
 
 [Images](#images-and-masks) · [Audio](#audio) · [Text](#text-and-bytes) · [Time series](#time-series) · [Tables](#tables-and-intervals) · [Geometry](#geometry)
 
@@ -53,7 +85,7 @@ Each build produces a shared library and a header in the package's build directo
 
 ### Compatibility and checks
 
-Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all 46 libraries, runs the Python examples in one process and links a LineIndex C client. Run `npm test` for those checks plus Node.js examples and boundary cases. Tested on Apple Silicon macOS with Blood 0.0.23 and Node.js 26.15.1. The scripts also have a Linux build path, currently unverified. No Windows build script or prebuilt native packages are included.
+Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all 46 libraries, runs the Python examples in one process and links a LineIndex C client. Run `npm test` for those checks plus Node.js examples and boundary cases. Tested on Apple Silicon macOS with Blood 0.0.23 and Node.js 26.15.1. The scripts also have a Linux build path, currently unverified. Windows builds are not supported by these scripts. For release packaging run `python3 tools/distribute.py` on Apple Silicon with Blood 0.0.23 and the Node build prerequisites, then `python3 tools/check_dist.py` to test isolated installs. Pass `--remote` to the check script to test the GitHub release.
 
 These experimental packages share the repository [MIT license](LICENSE). When redistributing compiled libraries, review the runtime license and third-party notices in your Blood installation. The measurements below cover separate Swift projects. Native package speedups have not been measured.
 
