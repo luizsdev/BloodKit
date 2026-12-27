@@ -1,6 +1,7 @@
 ![BloodKit — Small libraries. Measured performance.](assets/banner.svg)
 
 [![npm version](https://img.shields.io/npm/v/bloodkit.svg)](https://www.npmjs.com/package/bloodkit)
+[![PyPI version](https://img.shields.io/badge/PyPI-0.1.2-blue.svg)](https://pypi.org/project/bloodkit/)
 
 **BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native packages for Node.js, Python and C, three Swift packages and one experimental gesture simulator.
 
@@ -51,15 +52,13 @@ To list all modules, run `node -p "Object.keys(require('bloodkit'))"`. Module na
 
 ### Python 3.9+
 
-The [PyPI build and release guide](PYPI.md) covers the upcoming pip package.
-Until it is published, use the GitHub download below.
-
-Use the v0.1.0 wheel with an arm64 Python interpreter in a virtual environment.
+Install [BloodKit from PyPI](https://pypi.org/project/bloodkit/) with an arm64 Python interpreter on macOS 15+.
+The wheel includes all 46 native libraries. No Blood compiler is needed.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/bloodkit-0.1.0-py3-none-macosx_15_0_arm64.whl
+python3 -m pip install bloodkit
 ```
 
 ```python
@@ -69,7 +68,9 @@ print(distance("kitten", "sitting"))  # 3
 
 For any module, replace the Node example's local import with `require('bloodkit/PackageName')` or prefix the Python example's import with `bloodkit.`. For example, use `from bloodkit.grayplane import run`.
 
-The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0.1.0) also includes the original Node.js archive. To verify a v0.1.0 download, save [SHA256SUMS](https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/SHA256SUMS) alongside it and compare its entry with `shasum -a 256 <filename>`. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. Swift packages and StrutMotion remain separate.
+See the [Python build and release guide](PYPI.md) for source requirements and verification.
+
+The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0.1.0) includes the original Python wheel and Node.js archive. To verify a v0.1.0 download, save [SHA256SUMS](https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/SHA256SUMS) alongside it and compare its entry with `shasum -a 256 <filename>`. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. Swift packages and StrutMotion remain separate.
 
 ## Native packages
 

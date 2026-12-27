@@ -1,6 +1,6 @@
 # BloodKit on PyPI
 
-The intended project name on production PyPI is `bloodkit`.
+[BloodKit 0.1.2](https://pypi.org/project/bloodkit/0.1.2/) is available on PyPI.
 The PyPI description comes from [tools/pypi-README.md](tools/pypi-README.md).
 The Python build uses the version in [tools/version.txt](tools/version.txt).
 The Python backend uses the standard library and builds from the 46 Blood sources.
@@ -22,27 +22,24 @@ The wheel targets macOS 15+ arm64 only. The source archive requires Blood
 and targets the same platform. Review the archives, licenses and hashes before
 upload. Keep npm, older wheels and checksum files out of the upload.
 
-## First release from GitHub
+## Publication and verification
 
-1. Confirm the project name and authorized owner on PyPI. A missing public listing
-   does not reserve the name. A verified account with 2FA still needs upload authorization.
-2. For [Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/),
-   the planned pending publisher is PyPI project `bloodkit`, GitHub owner `luizsdev`,
-   repository `BloodKit`, workflow filename `publish-pypi.yml`, environment `pypi`.
-   These are proposed settings. This preparation does not create a publisher or workflow.
-3. After approval, use a protected GitHub environment and manual release approval.
-   Build on a compatible arm64 Mac with Blood, or supply the reviewed artifacts
-   from that machine. Verify their hashes against the approved values. Give only
-   the publishing job `id-token: write`. Use a Linux publishing job with the
-   [PyPI publishing action](https://github.com/pypa/gh-action-pypi-publish)
-   and restrict its input directory to the approved wheel and sdist.
-4. Verify both SHA-256 hashes at the [version endpoint](https://pypi.org/pypi/bloodkit/0.1.2/json),
-   check the rendered README, then test the public install in a clean environment.
-   Update the GitHub quick start and badge after the public package is available.
+The [manual workflow](.github/workflows/publish-pypi.yml) runs on `main` with
+the protected `pypi` environment and review by `luizsdev`. The publishing job
+uses `contents: read` and `id-token: write` with PyPI Trusted Publishing.
+
+The [0.1.2 run](https://github.com/luizsdev/BloodKit/actions/runs/52066988338)
+verified both prepared files against the SHA-256 values pinned in the workflow.
+The Git blobs are temporary transfer objects. Use the [PyPI files](https://pypi.org/project/bloodkit/0.1.2/#files)
+for downloads and compare their digests with the [release metadata](https://pypi.org/pypi/bloodkit/0.1.2/json).
+For future versions, review new artifacts and update both object IDs, filenames
+and SHA-256 values before dispatching the workflow.
+
+To verify this release in a clean environment on a supported Mac, run
 
 ```sh
-python3 -m pip install --only-binary=:all: bloodkit
+python3 -m pip install --no-cache-dir --only-binary=:all: bloodkit==0.1.2
 python3 -c 'from bloodkit.textdistance import distance; print(distance("kitten", "sitting"))'
 ```
 
-The example prints `3`. Keep the GitHub release link for users who need the older build.
+The example prints `3`.
