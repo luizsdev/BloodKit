@@ -24,10 +24,13 @@ assert distance("kitten", "sitting") == 3
 From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py TextDistance` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
 
 ```js
-const run = require('./index.js');
-const result = run(new Uint32Array([97, 98]), new Uint32Array([97, 98, 99]));
-console.log(result); // BigUint64Array
+const distance = require('./index.js'); // installed package: require('bloodkit/TextDistance')
+console.log(distance('kitten', 'sitting')[0]); // 3n
+console.log(distance('🐱', '')[0]); // 1n
+console.log(distance(Uint32Array.of(97, 98), Uint32Array.of(97, 98, 99))[0]); // 1n
 ```
+
+Each argument accepts a string or a Uint32Array. Strings are compared by Unicode code point without normalization. The result is a one-element BigUint64Array. The Node and Python wrappers use the shorter sequence for the working row.
 
 ## Native API
 

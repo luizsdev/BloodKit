@@ -5,6 +5,8 @@ const native = require('./build/binding.node');
 module.exports = function run(data, other) {
   if (typeof data === 'string') data = Uint32Array.from(data, c => c.codePointAt(0));
   if (typeof other === 'string') other = Uint32Array.from(other, c => c.codePointAt(0));
-  const capacity = Math.max(1, Math.floor(other.length+1));
+  // The kernel stores a single row for the second argument.
+  if (other.length > data.length) [data, other] = [other, data];
+  const capacity = other.length + 1;
   return native(capacity, data, other);
 };

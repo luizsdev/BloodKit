@@ -27,7 +27,8 @@ def build(directory):
     for i, param in enumerate(params, 1):
         if param.startswith("["):
             kind = types[param.strip("[]")]
-            checks.append(f"    INPUT({i}, {kind});")
+            label = ("Big" if "64" in kind else "") + kind.capitalize() + "Array"
+            checks.append(f'    INPUT({i}, {kind}, "{label}");')
             args.extend([f"ptr{i}", f"len{i}"])
         else:
             lo, hi = bounds[param]

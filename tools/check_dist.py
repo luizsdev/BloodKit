@@ -1,4 +1,5 @@
-"""Exercise the packaged examples in a temporary venv and npm project without Blood."""
+"""Check local archives with --extract, or exercise full installs locally or with --remote."""
+import argparse
 from pathlib import Path
 import os
 import shutil
@@ -7,8 +8,15 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-version = "0.1.0"
-prefix = f"https://github.com/luizsdev/BloodKit/releases/download/v{version}/" if "--remote" in sys.argv else str(root / "dist") + "/"
+parser = argparse.ArgumentParser(description=__doc__)
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--remote", action="store_true", help="install from GitHub Releases")
+mode.add_argument("--extract", action="store_true", help="test unpacked local files without npm or pip")
+parser.add_argument("--version", help="override the archive version")
+parser.add_argument("--dist", type=Path, default=root / "dist", help="local archive directory")
+args = parser.parse_args()
+version = args.version or ("0.1.2" if args.remote else (root / "tools/version.txt").read_text().strip())
+prefix = f"https://github.com/luizsdev/BloodKit/releases/download/v{version}/" if args.remote else str(args.dist.resolve()) + "/"
 node = shutil.which("node")
 npm = shutil.which("npm")
 with tempfile.TemporaryDirectory() as tmp:
@@ -19,11 +27,20 @@ with tempfile.TemporaryDirectory() as tmp:
         sys.exit("Remove Blood from the test PATH.")
     def run(*args):
         sp.run(args, cwd=cwd, env=env, check=True)
-    (cwd / "package.json").write_text('{"private":true}')
-    run(npm, "install", "--ignore-scripts", "--no-audit", "--no-fund", "--fetch-retries=1", prefix + f"bloodkit-{version}.tgz")
-    run(sys.executable, "-m", "venv", "venv")
-    py = cwd / "venv/bin/python"
-    run(py, "-m", "pip", "install", "--no-index", "--no-deps", prefix + f"bloodkit-{version}-py3-none-macosx_15_0_arm64.whl")
+    package = prefix + f"bloodkit-{version}.tgz"
+    wheel = prefix + f"bloodkit-{version}-py3-none-macosx_15_0_arm64.whl"
+    if args.extract:
+        target = cwd / "node_modules/bloodkit"
+        target.mkdir(parents=True)
+        run("tar", "-xzf", package, "--strip-components=1", "-C", target)
+        run(sys.executable, "-I", "-m", "zipfile", "-e", wheel, cwd)
+        py = sys.executable
+    else:
+        (cwd / "package.json").write_text('{"private":true}')
+        run(npm, "install", "--ignore-scripts", "--no-audit", "--no-fund", "--fetch-retries=1", package)
+        run(sys.executable, "-m", "venv", "venv")
+        py = cwd / "venv/bin/python"
+        run(py, "-m", "pip", "install", "--no-index", "--no-deps", wheel)
     js = ["const kit = require('bloodkit');"]
     checks = []
     for folder in sorted((root / "packages").glob("*/example.js")):
@@ -34,5 +51,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (cwd / "verify.js").write_text("\n".join(js))
     (cwd / "verify.py").write_text("\n".join(checks))
     run(node, "verify.js")
-    run(py, "-I", "verify.py")
-    print(f"Checked {len(checks)} installed modules per runtime.")
+    if args.extract:
+        run(py, "-E", "-s", "-S", "verify.py")
+    else:
+        run(py, "-I", "verify.py")
+    print(f"Checked {len(checks)} modules per runtime.")

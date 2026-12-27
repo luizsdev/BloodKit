@@ -2,19 +2,22 @@
 #include <math.h>
 #include "@NAME@.h"
 
-#define REQUIRE(ok) do { if (!(ok)) { \
-    napi_throw_type_error(env, NULL, "Invalid @NAME@ input, capacity or kernel result"); \
+#define CHECK(ok, message) do { if (!(ok)) { \
+    napi_throw_type_error(env, NULL, "@NAME@: " message); \
     return NULL; \
 } } while (0)
+#define REQUIRE(ok) CHECK(ok, "Invalid input, capacity or kernel result")
 #define NUMBER(i, lo, hi) \
     double num##i; \
-    REQUIRE(napi_get_value_double(env, args[i], &num##i) == napi_ok && \
-            num##i >= (lo) && num##i <= (hi) && trunc(num##i) == num##i)
-#define INPUT(i, type) \
+    CHECK(napi_get_value_double(env, args[i], &num##i) == napi_ok && \
+            num##i >= (lo) && num##i <= (hi) && trunc(num##i) == num##i, \
+            "argument " #i " must be an integer in [" #lo ", " #hi "]")
+#define INPUT(i, type, label) \
     size_t len##i; void *ptr##i; napi_typedarray_type kind##i; \
     napi_value buf##i; bool regular##i; type##_t zero##i = 0; \
-    REQUIRE(napi_get_typedarray_info(env, args[i], &kind##i, &len##i, &ptr##i, &buf##i, NULL) == napi_ok && \
-            kind##i == napi_##type##_array && napi_is_arraybuffer(env, buf##i, &regular##i) == napi_ok && regular##i); \
+    CHECK(napi_get_typedarray_info(env, args[i], &kind##i, &len##i, &ptr##i, &buf##i, NULL) == napi_ok && \
+            kind##i == napi_##type##_array && napi_is_arraybuffer(env, buf##i, &regular##i) == napi_ok && regular##i, \
+            "argument " #i " must be a " label " backed by an ArrayBuffer"); \
     if (len##i == 0) ptr##i = &zero##i; \
     REQUIRE(ptr##i != NULL)
 
@@ -25,9 +28,9 @@ static napi_value query(napi_env env, napi_callback_info info) {
     NUMBER(0, 1, 2147483647);
     size_t capacity = (size_t)num0;
     REQUIRE(capacity <= SIZE_MAX / sizeof(@RESULT@_t));
+@CHECK@
     void *out;
     REQUIRE(napi_create_arraybuffer(env, capacity * sizeof(@RESULT@_t), &out, &buffer) == napi_ok);
-@CHECK@
     REQUIRE(blood_thread_enter() == 0);
     uint64_t n = bk_@NAME@(@ARGS@, out, capacity);
     blood_thread_leave();

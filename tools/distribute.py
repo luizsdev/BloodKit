@@ -1,8 +1,5 @@
 """Build macOS arm64 archives from the local BloodKit tree. No registry uploads."""
-import base64
-import csv
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -10,15 +7,15 @@ import platform
 import shutil
 import subprocess as sp
 import sys
+import tarfile
 import tempfile
-import zipfile
+
+from node_types import declaration
+from pypi_build import pack_wheel, version
 
 root = Path(__file__).resolve().parents[1]
-version = "0.1.0"
-tag = "py3-none-macosx_15_0_arm64"
 url = "https://github.com/luizsdev/BloodKit"
 dist = root / "dist"
-info = f"bloodkit-{version}.dist-info"
 runtime = Path(os.environ.get("BLOOD_HOME", Path.home() / ".blood")) / "default"
 
 if sys.platform != "darwin" or platform.machine() != "arm64":
@@ -29,14 +26,10 @@ if "--use-existing" not in sys.argv:
     sp.run([sys.executable, root / "tools/build_node.py"], check=True,
            env=dict(os.environ, MACOSX_DEPLOYMENT_TARGET="15.0", BLOOD_CPU="generic"))
 dist.mkdir(exist_ok=True)
-wheel = dist / f"bloodkit-{version}-{tag}.whl"
 package = dist / f"bloodkit-{version}.tgz"
-files = {}
 notices = {"LICENSE": (root / "LICENSE").read_bytes()}
 for name in ["LICENSE", "THIRD-PARTY-NOTICES.md", "UNICODE-LICENSE.txt"]:
     notices["Blood/" + name] = (runtime / name).read_bytes()
-for name, contents in notices.items():
-    files[f"{info}/licenses/{name}"] = contents
 
 with tempfile.TemporaryDirectory() as tmp:
     stage = Path(tmp)
@@ -44,13 +37,19 @@ with tempfile.TemporaryDirectory() as tmp:
         dst = stage / name
         dst.parent.mkdir(exist_ok=True)
         dst.write_bytes(contents)
+    readme = (root / "tools/npm-README.md").read_text()
+    if not readme.strip():
+        sys.exit("The npm README is empty.")
     (stage / "package.json").write_text(json.dumps({
         "name": "bloodkit", "version": version, "license": "MIT",
+        "readme": readme, "readmeFilename": "README.md",
+        "homepage": url + "#readme",
         "description": "BloodKit for Apple Silicon on macOS 15 or later",
         "repository": "git+" + url + ".git", "os": ["darwin"], "cpu": ["arm64"],
-        "engines": {"node": ">=20"}, "main": "index.js",
+        "engines": {"node": ">=20"}, "main": "index.js", "types": "index.d.ts",
     }, indent=2))
     exports = []
+    members = []
     for src in sorted((root / "packages").glob("*/lib.blood")):
         folder = src.parent
         title, mod = folder.name, folder.name.lower()
@@ -66,33 +65,23 @@ with tempfile.TemporaryDirectory() as tmp:
         for path in [lib, addon]:
             shutil.copy2(path, dest / "build")
         shutil.copy2(folder / "index.js", dest)
+        types = folder / "index.d.ts"
+        if not types.exists() or types.read_text() != declaration(folder):
+            sys.exit(f"Stale types for {title}. Run python3 tools/node_types.py")
+        shutil.copy2(types, dest)
+        members.append(f"  readonly {title}: typeof import('./{title}');")
         exports.append(f"Object.defineProperty(exports, '{title}', {{ enumerable: true, get: () => require('./{title}') }});")
-        source = (folder / f"{mod}.py").read_text().replace("Run ./build.sh first.", "Prebuilt macOS arm64 module.")
-        files[f"bloodkit/{mod}.py"] = source.encode()
-        files[f"bloodkit/build/{lib.name}"] = lib.read_bytes()
     (stage / "index.js").write_text("\n".join(exports) + "\n")
-    (stage / "README.md").write_text(f"# BloodKit\n\nNode.js 20+, macOS 15+ on Apple Silicon.\n\n```js\nconst distance = require('bloodkit/TextDistance');\nconsole.log(distance('kitten', 'sitting')[0]);\n```\n\n[Package directory]({url})\n")
+    (stage / "index.d.ts").write_text(
+        "declare const kit: {\n" + "\n".join(members) + "\n};\nexport = kit;\n")
+    (stage / "README.md").write_text(readme)
     sp.run(["npm", "pack", "--ignore-scripts", "--silent", "--pack-destination", str(dist)], cwd=stage, check=True)
 
-files["bloodkit/__init__.py"] = f'__version__ = "{version}"\n'.encode()
-files[f"{info}/METADATA"] = f"""Metadata-Version: 2.3
-Name: bloodkit
-Version: {version}
-Summary: BloodKit native tools for Apple Silicon on macOS 15 or later
-Requires-Python: >=3.9
-License: MIT
-Project-URL: Repository, {url}
+with tarfile.open(package) as packed:
+    manifest = json.load(packed.extractfile("package/package.json"))
+    if (manifest.get("readmeFilename") != "README.md" or manifest.get("readme") != readme
+            or packed.extractfile("package/README.md").read() != readme.encode()):
+        sys.exit("Packed README and npm metadata must match.")
 
-Use from bloodkit.textdistance import distance to compare Unicode strings.
-""".encode()
-files[f"{info}/WHEEL"] = f"Wheel-Version: 1.0\nGenerator: bloodkit\nRoot-Is-Purelib: false\nTag: {tag}\n".encode()
-record = io.StringIO()
-writer = csv.writer(record)
-with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as archive:
-    for name, contents in files.items():
-        digest = base64.urlsafe_b64encode(hashlib.sha256(contents).digest()).decode().rstrip("=")
-        writer.writerow([name, "sha256=" + digest, len(contents)])
-        archive.writestr(name, contents)
-    writer.writerow([f"{info}/RECORD", "", ""])
-    archive.writestr(f"{info}/RECORD", record.getvalue())
+wheel = dist / pack_wheel(dist, root / "packages")
 (dist / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (wheel, package)))

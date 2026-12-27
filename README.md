@@ -74,19 +74,19 @@ The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0
 
 ## Native packages
 
-Each package contains a Blood kernel, a C header generator, Python bindings and a synchronous Node-API addon. The instructions below cover building individual packages from source. The native kernels have no dependency on Swift or Apple frameworks.
+Each package contains a Blood kernel, a build script that generates a C header, Python bindings and a synchronous Node-API addon. The instructions below cover building individual packages from source. The native kernels have no dependency on Swift or Apple frameworks.
 
 [Images](#images-and-masks) · [Audio](#audio) · [Text](#text-and-bytes) · [Time series](#time-series) · [Tables](#tables-and-intervals) · [Geometry](#geometry)
 
 ### Node.js
 
-Start with Blood 0.0.23, Python 3.9+, a C compiler, and Node.js with matching development headers. If headers are outside the Node installation, set NODE_INCLUDE to the directory containing node_api.h. No npm dependencies are required.
+Start with Blood 0.0.23, Python 3.9+, a C compiler, and Node.js 20+ with matching development headers. If headers are outside the Node installation, set NODE_INCLUDE to the directory containing node_api.h. No npm dependencies are required.
 
 ```sh
 git clone https://github.com/luizsdev/BloodKit.git
 cd BloodKit
 npm run build -- TextDistance LineIndex
-node packages/TextDistance/example.js
+node packages/TextDistance/example.js  # TextDistance: kitten → sitting = 3n
 ```
 
 ```js
@@ -100,6 +100,16 @@ console.log([...lines(Buffer.from('one\ntwo'))]); // [0n, 4n]
 Run `npm run build` to compile all 46 modules. You can also run `python3 tools/build_node.py LineIndex` directly. These are local builds for a repository checkout. No npm registry install is needed. Keep the shared library next to the addon in its build directory.
 
 Use ordinary typed arrays of the exact type shown in each example. Buffer works for Uint8Array inputs. SharedArrayBuffer is unsupported. Scalar arguments take safe integer Numbers. Int64 and UInt64 outputs contain BigInt values. TextDistance also accepts strings and compares Unicode code points without normalization. Run large synchronous workloads outside your event loop.
+
+If you see `Cannot find module './build/binding.node'` in a checkout, run `npm run build -- PackageName` from the repository root, substituting the directory name. A package's `./build.sh` alone generates the C library and header only.
+
+#### Local TypeScript builds
+
+In a checkout, use `import distance = require('./packages/TextDistance')` after building the addon.
+The same runtime rules apply to TypeScript, including integer ranges and the restriction on shared buffers.
+
+After changing a kernel signature, regenerate declarations with `python3 tools/node_types.py`.
+With `tsc` on PATH, run `python3 tools/check_types.py dist/bloodkit-0.1.2.tgz` to compile and run the examples against the unpacked package. Omit the path to check the default archive produced by `tools/distribute.py`.
 
 ### Try one in Python
 
@@ -117,11 +127,27 @@ The last command prints **3**. Import the local module from its package director
 
 ### Use the C ABI
 
-Each build produces a shared library and a header in the package's build directory. Follow the [LineIndex C example](packages/LineIndex/example.c). On each calling thread, check that blood_thread_enter() returns zero before invoking the kernel, then call blood_thread_leave() after a successful entry. When hosting multiple libraries, resolve runtime functions on the same library handle as the kernel. The Python modules do this for you.
+Each build produces a shared library and a header in the package's build directory. Run the [LineIndex C example](packages/LineIndex/example.c) from the repository root with Blood and a C compiler.
+
+```sh
+cd packages/LineIndex
+./build.sh
+cc -std=c11 -Ibuild example.c -Lbuild -llineindex -Wl,-rpath,"$PWD/build" -o build/example
+./build/example  # LineIndex C example passed
+```
+
+On each calling thread, check that blood_thread_enter() returns zero before invoking the kernel, then call blood_thread_leave() after a successful entry. When hosting multiple libraries, resolve runtime functions on the same library handle as the kernel. The Python modules do this for you.
 
 ### Compatibility and checks
 
-Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all 46 libraries, runs the Python examples in one process and links a LineIndex C client. Run `npm test` for those checks plus Node.js examples and boundary cases. Tested on Apple Silicon macOS with Blood 0.0.23 and Node.js 26.15.1. The scripts also have a Linux build path, currently unverified. Windows builds are not supported by these scripts. For release packaging run `python3 tools/distribute.py` on Apple Silicon with Blood 0.0.23 and the Node build prerequisites, then `python3 tools/check_dist.py` to test isolated installs. Pass `--remote` to the check script to test the GitHub release.
+Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all 46 libraries, runs the Python examples in one process and links a LineIndex C client. Run `npm test` for those checks plus Node.js examples and boundary cases. Tested on Apple Silicon macOS with Blood 0.0.23 and Node.js 26.15.1. The scripts also have a Linux build path, currently unverified. Windows builds are not supported by these scripts.
+
+#### Check distribution archives
+
+On Apple Silicon with the Node build prerequisites, `python3 tools/distribute.py` builds both archives and writes checksums in `dist/`. The local build version comes from [tools/version.txt](tools/version.txt). The script uses npm pack and does not publish.
+
+- `python3 tools/check_dist.py --extract` runs the Node and Python examples from unpacked local archives without installing anything. Use `--version 0.1.0` for older archives or `--dist PATH` for another directory.
+- `python3 tools/check_dist.py` tests actual installs in a temporary npm project and Python virtual environment. Add `--remote` to download and test the GitHub release (defaults to v0.1.2).
 
 These experimental packages share the repository [MIT license](LICENSE). When redistributing compiled libraries, review the runtime license and third-party notices in your Blood installation. The measurements below cover separate Swift projects. Native package speedups have not been measured.
 
