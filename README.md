@@ -1,7 +1,7 @@
 ![BloodKit — Small libraries. Measured performance.](assets/banner.svg)
 
 [![npm version](https://img.shields.io/npm/v/bloodkit.svg)](https://www.npmjs.com/package/bloodkit)
-[![PyPI version](https://img.shields.io/badge/PyPI-0.1.2-blue.svg)](https://pypi.org/project/bloodkit/)
+[![PyPI version](https://img.shields.io/badge/PyPI-0.2.0-blue.svg)](https://pypi.org/project/bloodkit/)
 
 **BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native modules for Swift, Node.js, Python and C, three additional Swift packages and one experimental gesture simulator.
 
@@ -109,7 +109,7 @@ In a checkout, use `import distance = require('./packages/TextDistance')` after 
 The same runtime rules apply to TypeScript, including integer ranges and the restriction on shared buffers.
 
 After changing a kernel signature, regenerate declarations with `python3 tools/node_types.py`.
-With `tsc` on PATH, run `python3 tools/check_types.py dist/bloodkit-0.1.2.tgz` to compile and run the examples against the unpacked package. Omit the path to check the default archive produced by `tools/distribute.py`.
+With `tsc` on PATH, run `python3 tools/check_types.py dist/bloodkit-0.2.0.tgz` to compile and run the examples against the unpacked package. Omit the path to check the default archive produced by `tools/distribute.py`.
 
 ### Try one in Python
 

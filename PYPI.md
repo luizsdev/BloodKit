@@ -1,6 +1,6 @@
 # BloodKit on PyPI
 
-[BloodKit 0.1.2](https://pypi.org/project/bloodkit/0.1.2/) is available on PyPI.
+[BloodKit 0.2.0](https://pypi.org/project/bloodkit/0.2.0/) is available on PyPI.
 The PyPI description comes from [tools/pypi-README.md](tools/pypi-README.md).
 The Python build uses the version in [tools/version.txt](tools/version.txt).
 The Python backend uses the standard library and builds from the 46 Blood sources.
@@ -28,17 +28,17 @@ The [manual workflow](.github/workflows/publish-pypi.yml) runs on `main` with
 the protected `pypi` environment and review by `luizsdev`. The publishing job
 uses `contents: read` and `id-token: write` with PyPI Trusted Publishing.
 
-The [0.1.2 run](https://github.com/luizsdev/BloodKit/actions/runs/52066988338)
+The [0.2.0 run](https://github.com/luizsdev/BloodKit/actions/runs/52076632297)
 verified both prepared files against the SHA-256 values pinned in the workflow.
-The Git blobs are temporary transfer objects. Use the [PyPI files](https://pypi.org/project/bloodkit/0.1.2/#files)
-for downloads and compare their digests with the [release metadata](https://pypi.org/pypi/bloodkit/0.1.2/json).
+The Git blobs are temporary transfer objects. Use the [PyPI files](https://pypi.org/project/bloodkit/0.2.0/#files)
+for downloads and compare their digests with the [release metadata](https://pypi.org/pypi/bloodkit/0.2.0/json).
 For future versions, review new artifacts and update both object IDs, filenames
 and SHA-256 values before dispatching the workflow.
 
 To verify this release in a clean environment on a supported Mac, run
 
 ```sh
-python3 -m pip install --no-cache-dir --only-binary=:all: bloodkit==0.1.2
+python3 -m pip install --no-cache-dir --only-binary=:all: bloodkit==0.2.0
 python3 -c 'from bloodkit.textdistance import distance; print(distance("kitten", "sitting"))'
 ```
 
