@@ -1,0 +1,22 @@
+namespace sessionsplit
+
+// Group events into sessions by inactivity.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_sessionsplit")
+pub fn bk_sessionsplit(data:[i32], option:u64, mut out:[u64]) -> u64 {
+    if out.len() < data.len()*2 { return 0 }
+    if data.len() == 0 { return 1 }
+    let n:u64 = 1
+    out[0] = 0
+    for i in 1..data.len() {
+        let gap = data[i].to_i64()-data[i-1].to_i64()
+        if gap < 0 { return 0 }
+        if gap.to_u64() > option {
+            out[n] = i
+            out[n+1] = i
+            n += 2
+        }
+    }
+    out[n] = data.len()
+    n+2
+}

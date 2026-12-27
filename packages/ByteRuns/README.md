@@ -19,6 +19,16 @@ from byteruns import encode
 assert encode(b"AAAB") == bytes([3, 65, 1, 66])
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py ByteRuns` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Uint8Array([1, 1, 2]));
+console.log(result); // Uint8Array
+```
+
 ## Native API
 
 ```blood

@@ -1,0 +1,21 @@
+namespace clipwatch
+
+// Locate runs of clipped PCM16 samples.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_clipwatch")
+pub fn bk_clipwatch(data:[i16], option:u64, mut out:[u64]) -> u64 {
+    if option == 0 || option > 32768 || out.len() < data.len()+1 { return 0 }
+    let n:u64 = 0
+    for i in 0..data.len() {
+        let x = data[i].to_i32()
+        if (std.num.max(x,-x).to_u64() >= option) != (n%2 == 1) {
+            out[n] = i
+            n += 1
+        }
+    }
+    if n%2 == 1 {
+        out[n] = data.len()
+        n += 1
+    }
+    n+1
+}

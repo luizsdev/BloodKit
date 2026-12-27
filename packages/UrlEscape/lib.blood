@@ -1,0 +1,24 @@
+namespace urlescape
+
+// Percent-encode raw bytes for a URL component.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_urlescape")
+pub fn bk_urlescape(data:[u8], mut out:[u8]) -> u64 {
+    if out.len() < data.len()*3 { return 0 }
+    let n:u64 = 0
+    for i in 0..data.len() {
+        let x = data[i]
+        if (x >= 65 && x <= 90) || (x >= 97 && x <= 122) || (x >= 48 && x <= 57) || x == 45 || x == 46 || x == 95 || x == 126 {
+            out[n] = x
+            n += 1
+        } else {
+            out[n] = 37
+            let a = x/16
+            let b = x%16
+            out[n+1] = if a < 10 { a+48 } else { a+55 }
+            out[n+2] = if b < 10 { b+48 } else { b+55 }
+            n += 3
+        }
+    }
+    n+1
+}

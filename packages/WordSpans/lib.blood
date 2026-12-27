@@ -1,0 +1,21 @@
+namespace wordspans
+
+// Index whitespace-delimited tokens without copying words.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_wordspans")
+pub fn bk_wordspans(data:[u8], mut out:[u64]) -> u64 {
+    if out.len() < data.len()+1 { return 0 }
+    let n:u64 = 0
+    for i in 0..data.len() {
+        let x = data[i]
+        if (x == 32 || (x >= 9 && x <= 13)) == (n%2 == 1) {
+            out[n] = i
+            n += 1
+        }
+    }
+    if n%2 == 1 {
+        out[n] = data.len()
+        n += 1
+    }
+    n+1
+}

@@ -1,0 +1,15 @@
+namespace gridsnap
+
+// Snap signed coordinates to the nearest grid line.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_gridsnap")
+pub fn bk_gridsnap(data:[i32], option:u64, mut out:[i64]) -> u64 {
+    if option == 0 || option > 2147483647 || out.len() < data.len() { return 0 }
+    let step = option.to_i64()
+    for i in 0..data.len() {
+        let x = data[i].to_i64()
+        let rounded = ((std.num.max(x,-x)+step/2)/step)*step
+        out[i] = if x < 0 { -rounded } else { rounded }
+    }
+    data.len()+1
+}

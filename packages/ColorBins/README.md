@@ -19,6 +19,16 @@ from colorbins import histogram
 assert histogram(bytes([255, 0, 0, 255]))[448] == 1
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py ColorBins` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Uint8Array([255, 0, 0, 255]));
+console.log(result); // BigUint64Array
+```
+
 ## Native API
 
 ```blood

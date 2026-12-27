@@ -1,0 +1,16 @@
+namespace integralplane
+
+// Build summed-area tables for constant-time rectangle sums.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_integralplane")
+pub fn bk_integralplane(data:[u8], option:u64, mut out:[u64]) -> u64 {
+    if option == 0 || data.len()%option != 0 || out.len() < data.len() { return 0 }
+    let row:u64 = 0
+    for i in 0..data.len() {
+        if i%option == 0 { row = 0 }
+        row += data[i].to_u64()
+        out[i] = row
+        if i >= option { out[i] += out[i-option] }
+    }
+    data.len()+1
+}

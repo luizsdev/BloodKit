@@ -1,0 +1,13 @@
+namespace grayplane
+
+// Convert RGBA to luma for previews and analysis.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_grayplane")
+pub fn bk_grayplane(data:[u8], mut out:[u8]) -> u64 {
+    if data.len()%4 != 0 || out.len() < data.len()/4 { return 0 }
+    for i in 0..(data.len()/4) {
+        let j = i*4
+        out[i] = ((77*data[j].to_u64()+150*data[j+1].to_u64()+29*data[j+2].to_u64()+128)/256).to_u8()
+    }
+    data.len()/4+1
+}

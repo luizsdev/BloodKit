@@ -1,0 +1,14 @@
+namespace monomix
+
+// Downmix interleaved PCM16 channels to mono.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_monomix")
+pub fn bk_monomix(data:[i16], option:u64, mut out:[i16]) -> u64 {
+    if option == 0 || option > 256 || data.len()%option != 0 || out.len() < data.len()/option { return 0 }
+    for i in 0..(data.len()/option) {
+        let sum:i64 = 0
+        for j in 0..option { sum += data[i*option+j].to_i64() }
+        out[i] = (sum/option.to_i64()).to_i16()
+    }
+    data.len()/option+1
+}

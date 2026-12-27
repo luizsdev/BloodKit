@@ -19,6 +19,16 @@ from pixeldiff import diff
 assert diff(bytes(8), bytes(7) + bytes([20]), 2, 20) == [1, 0, 2, 1, 1]
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py PixelDiff` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Uint8Array([0, 0, 0, 0]), new Uint8Array([1, 1, 1, 1]), 1, 1);
+console.log(result); // BigUint64Array
+```
+
 ## Native API
 
 ```blood

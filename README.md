@@ -1,25 +1,37 @@
 ![BloodKit — Small libraries. Measured performance.](assets/banner.svg)
 
-**BloodKit** brings small [Blood](https://blood-lang.org/) libraries to Python, C and Swift. Crop a sprite, draw a waveform or compare a million search candidates. Each package solves one problem and provides usage examples.
+**BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native packages for Node.js, Python and C, three Swift packages and one experimental gesture simulator.
 
-[10 native packages](#native-packages) · [3 Swift packages](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
+[Node.js](#nodejs) · [Python](#try-one-in-python) · [C](#use-the-c-abi) · [Swift](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
 
 ## Native packages
 
-Each folder is an independent package (version 0.1.0) written in Blood with a C ABI and a local Python binding using only the standard library. No Swift or Apple frameworks are required by these kernels.
+Each package contains a Blood kernel, a C header generator, Python bindings and a synchronous Node-API addon. Build individual packages from source. The native kernels have no dependency on Swift or Apple frameworks.
 
-| Package | Use it to |
-| --- | --- |
-| [PixelDiff](packages/PixelDiff) | Find the bounding box and pixel count of changes between two RGBA frames. |
-| [AlphaCrop](packages/AlphaCrop) | Trim transparent borders from RGBA sprites. |
-| [WaveGate](packages/WaveGate) | Find active spans in mono PCM16 audio using separate opening and closing levels. |
-| [PeakView](packages/PeakView) | Downsample mono PCM16 into min/max pairs for waveform drawing. |
-| [TextDistance](packages/TextDistance) | Compute Levenshtein distance between two Unicode code point sequences. |
-| [LineIndex](packages/LineIndex) | Index byte offsets of line starts in logs and source files. |
-| [RangeMerge](packages/RangeMerge) | Coalesce overlapping or adjacent intervals in sorted timelines. |
-| [ByteRuns](packages/ByteRuns) | Encode repeated bytes into count/value pairs for simple masks. |
-| [RollingSum](packages/RollingSum) | Calculate sliding window totals over signed sensor readings. |
-| [ColorBins](packages/ColorBins) | Count coarse RGB colors in an RGBA image while ignoring transparent pixels. |
+[Images](#images-and-masks) · [Audio](#audio) · [Text](#text-and-bytes) · [Time series](#time-series) · [Tables](#tables-and-intervals) · [Geometry](#geometry)
+
+### Node.js
+
+Start with Blood 0.0.23, Python 3.9+, a C compiler, and Node.js with matching development headers. If headers are outside the Node installation, set NODE_INCLUDE to the directory containing node_api.h. No npm dependencies are required.
+
+```sh
+git clone https://github.com/luizsdev/BloodKit.git
+cd BloodKit
+npm run build -- TextDistance LineIndex
+node packages/TextDistance/example.js
+```
+
+```js
+const distance = require('./packages/TextDistance');
+const lines = require('./packages/LineIndex');
+
+console.log(distance('kitten', 'sitting')[0]); // 3n
+console.log([...lines(Buffer.from('one\ntwo'))]); // [0n, 4n]
+```
+
+Run `npm run build` to compile all 46 modules. You can also run `python3 tools/build_node.py LineIndex` directly. These are local builds for a repository checkout. No npm registry install is needed. Keep the shared library next to the addon in its build directory.
+
+Use ordinary typed arrays of the exact type shown in each example. Buffer works for Uint8Array inputs. SharedArrayBuffer is unsupported. Scalar arguments take safe integer Numbers. Int64 and UInt64 outputs contain BigInt values. TextDistance also accepts strings and compares Unicode code points without normalization. Run large synchronous workloads outside your event loop.
 
 ### Try one in Python
 
@@ -41,9 +53,85 @@ Each build produces a shared library and a header in the package's build directo
 
 ### Compatibility and checks
 
-Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all ten libraries, runs the Python examples in one process and links a C client. Tested on Apple Silicon macOS with Blood 0.0.23. The scripts also have a Linux build path, currently unverified. No Windows build script or prebuilt native packages are included.
+Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all 46 libraries, runs the Python examples in one process and links a LineIndex C client. Run `npm test` for those checks plus Node.js examples and boundary cases. Tested on Apple Silicon macOS with Blood 0.0.23 and Node.js 26.15.1. The scripts also have a Linux build path, currently unverified. No Windows build script or prebuilt native packages are included.
 
 These experimental packages share the repository [MIT license](LICENSE). When redistributing compiled libraries, review the runtime license and third-party notices in your Blood installation. The measurements below cover separate Swift projects. Native package speedups have not been measured.
+
+### Images and masks
+
+| Package | Use it to |
+| --- | --- |
+| [PixelDiff](packages/PixelDiff) | Find the bounding box and pixel count of changes between two RGBA frames. |
+| [AlphaCrop](packages/AlphaCrop) | Trim transparent borders from RGBA sprites. |
+| [ColorBins](packages/ColorBins) | Count coarse RGB colors in an RGBA image while ignoring transparent pixels. |
+| [AlphaBlend](packages/AlphaBlend) | Flatten RGBA onto a solid RGB background. |
+| [GrayPlane](packages/GrayPlane) | Convert RGBA to luma for previews and analysis. |
+| [EdgeMap](packages/EdgeMap) | Highlight horizontal and vertical contrast in grayscale rasters. |
+| [IntegralPlane](packages/IntegralPlane) | Build summed-area tables for constant-time rectangle sums. |
+| [MaskPack](packages/MaskPack) | Bit-pack a grayscale mask for compact storage. |
+| [RotateTile](packages/RotateTile) | Rotate a grayscale raster clockwise by 90 degrees. |
+
+### Audio
+
+| Package | Use it to |
+| --- | --- |
+| [WaveGate](packages/WaveGate) | Find active spans in mono PCM16 audio using separate opening and closing levels. |
+| [PeakView](packages/PeakView) | Downsample mono PCM16 into min/max pairs for waveform drawing. |
+| [BlockPower](packages/BlockPower) | Measure mean squared PCM16 energy by block. |
+| [ClipWatch](packages/ClipWatch) | Locate runs of clipped PCM16 samples. |
+| [CrossFade](packages/CrossFade) | Blend two equal-length PCM16 clips with a linear ramp. |
+| [MonoMix](packages/MonoMix) | Downmix interleaved PCM16 channels to mono. |
+| [PeakScale](packages/PeakScale) | Normalize a mono PCM16 recording to a target peak. |
+| [ZeroCross](packages/ZeroCross) | Locate polarity changes in signed audio. |
+
+### Text and bytes
+
+| Package | Use it to |
+| --- | --- |
+| [TextDistance](packages/TextDistance) | Compute Levenshtein distance between two Unicode code point sequences. |
+| [LineIndex](packages/LineIndex) | Index byte offsets of line starts in logs and source files. |
+| [ByteRuns](packages/ByteRuns) | Encode repeated bytes into count/value pairs for simple masks. |
+| [ByteFind](packages/ByteFind) | Locate overlapping occurrences of a literal byte string. |
+| [CsvRows](packages/CsvRows) | Index CSV records while respecting quoted newlines. |
+| [LineFold](packages/LineFold) | Normalize CRLF and CR to LF without decoding text. |
+| [TabAlign](packages/TabAlign) | Expand tabs to aligned spaces in ASCII source. |
+| [UrlEscape](packages/UrlEscape) | Percent-encode raw bytes for a URL component. |
+| [WordSpans](packages/WordSpans) | Index whitespace-delimited tokens without copying words. |
+
+### Time series
+
+| Package | Use it to |
+| --- | --- |
+| [RollingSum](packages/RollingSum) | Calculate sliding window totals over signed sensor readings. |
+| [MedianThree](packages/MedianThree) | Remove isolated sensor spikes with a three-point median filter. |
+| [StepDelta](packages/StepDelta) | Measure signed changes at a configurable lag. |
+| [LocalPeaks](packages/LocalPeaks) | Find local maxima including flat peaks. |
+| [BucketRank](packages/BucketRank) | Assign values to ordered histogram bins. |
+| [GapFill](packages/GapFill) | Interpolate internal gaps in integer time series. |
+| [Hysteresis](packages/Hysteresis) | Convert noisy sensor readings into a stable binary state. |
+
+### Tables and intervals
+
+| Package | Use it to |
+| --- | --- |
+| [RangeMerge](packages/RangeMerge) | Coalesce overlapping or adjacent intervals in sorted timelines. |
+| [AsOfJoin](packages/AsOfJoin) | Match events to the latest earlier or simultaneous reference. |
+| [FreeSlots](packages/FreeSlots) | Find unoccupied time inside a scheduling window. |
+| [GroupTotals](packages/GroupTotals) | Sum values by sorted key in one pass. |
+| [InverseOrder](packages/InverseOrder) | Invert a sort permutation to recover original row positions. |
+| [SessionSplit](packages/SessionSplit) | Group events into sessions by inactivity. |
+| [SetOverlap](packages/SetOverlap) | Intersect two sorted ID lists without duplicates. |
+
+### Geometry
+
+| Package | Use it to |
+| --- | --- |
+| [BoxClip](packages/BoxClip) | Clip bounding boxes to a viewport. |
+| [GridSnap](packages/GridSnap) | Snap signed coordinates to the nearest grid line. |
+| [LassoPick](packages/LassoPick) | Select points inside a freehand polygon. |
+| [NearestPoint](packages/NearestPoint) | Find the closest point to a pointer location. |
+| [PathClean](packages/PathClean) | Remove repeated vertices and redundant straight-line points. |
+| [PolygonArea](packages/PolygonArea) | Measure signed polygon area without floating-point rounding. |
 
 ## Swift packages
 

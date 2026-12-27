@@ -1,0 +1,28 @@
+namespace freeslots
+
+// Find unoccupied time inside a scheduling window.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_freeslots")
+pub fn bk_freeslots(data:[i32], other:[i32], mut out:[i32]) -> u64 {
+    if other.len() != 2 || other[1] <= other[0] || data.len()%2 != 0 || out.len() < data.len()+2 { return 0 }
+    let pos = other[0]
+    let n:u64 = 0
+    for k in 0..(data.len()/2) {
+        let i = k*2
+        if data[i] > data[i+1] || (i > 0 && data[i] < data[i-2]) { return 0 }
+        if data[i] == data[i+1] { continue }
+        let next = std.num.min(other[1],data[i])
+        if pos < next {
+            out[n] = pos
+            out[n+1] = next
+            n += 2
+        }
+        pos = std.num.max(pos,data[i+1])
+    }
+    if pos < other[1] {
+        out[n] = pos
+        out[n+1] = other[1]
+        n += 2
+    }
+    n+1
+}

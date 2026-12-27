@@ -19,6 +19,16 @@ from wavegate import spans
 assert spans([0, -10, 7, 2, 15], 10, 3) == [1, 3, 4, 5]
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py WaveGate` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Int16Array([0, -10, 7, 2, 15]), 10, 3);
+console.log(result); // BigUint64Array
+```
+
 ## Native API
 
 ```blood

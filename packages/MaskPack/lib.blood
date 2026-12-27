@@ -1,0 +1,14 @@
+namespace maskpack
+
+// Bit-pack a grayscale mask for compact storage.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_maskpack")
+pub fn bk_maskpack(data:[u8], option:u64, mut out:[u8]) -> u64 {
+    if option > 255 || out.len() < (data.len()+7)/8 { return 0 }
+    for i in 0..data.len() {
+        let j = i/8
+        if i%8 == 0 { out[j] = 0 }
+        if data[i].to_u64() >= option { out[j] = out[j] | (128 >> (i%8).to_u8()) }
+    }
+    (data.len()+7)/8+1
+}

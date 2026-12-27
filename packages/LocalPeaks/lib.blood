@@ -1,0 +1,20 @@
+namespace localpeaks
+
+// Find local maxima including flat peaks.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_localpeaks")
+pub fn bk_localpeaks(data:[i32], mut out:[u64]) -> u64 {
+    if out.len() < data.len() { return 0 }
+    let i:u64 = 1
+    let n:u64 = 0
+    while i+1 < data.len() {
+        let start = i
+        while i+1 < data.len() && data[i+1] == data[i] { i += 1 }
+        if i+1 < data.len() && data[start-1] < data[i] && data[i] > data[i+1] {
+            out[n] = (start+i)/2
+            n += 1
+        }
+        i += 1
+    }
+    n+1
+}

@@ -1,0 +1,21 @@
+namespace edgemap
+
+// Highlight horizontal and vertical contrast in grayscale rasters.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_edgemap")
+pub fn bk_edgemap(data:[u8], option:u64, mut out:[u8]) -> u64 {
+    if option == 0 || data.len()%option != 0 || out.len() < data.len() { return 0 }
+    for i in 0..data.len() {
+        let d:i32 = 0
+        if i%option != 0 {
+            let x = data[i].to_i32()-data[i-1].to_i32()
+            d = std.num.max(x,-x)
+        }
+        if i >= option {
+            let y = data[i].to_i32()-data[i-option].to_i32()
+            d = std.num.max(d,std.num.max(y,-y))
+        }
+        out[i] = d.to_u8()
+    }
+    data.len()+1
+}

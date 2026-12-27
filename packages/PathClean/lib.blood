@@ -1,0 +1,25 @@
+namespace pathclean
+
+// Remove repeated vertices and redundant straight-line points.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_pathclean")
+pub fn bk_pathclean(data:[i16], mut out:[i16]) -> u64 {
+    if data.len()%2 != 0 || out.len() < data.len() { return 0 }
+    let n:u64 = 0
+    for i in 0..(data.len()/2) {
+        let x = data[2*i]
+        let y = data[2*i+1]
+        if n >= 2 && out[n-2] == x && out[n-1] == y { continue }
+        if n >= 4 {
+            let a = out[n-2].to_i64()-out[n-4].to_i64()
+            let b = out[n-1].to_i64()-out[n-3].to_i64()
+            let c = x.to_i64()-out[n-2].to_i64()
+            let d = y.to_i64()-out[n-1].to_i64()
+            if a*d == b*c && a*c+b*d > 0 { n -= 2 }
+        }
+        out[n] = x
+        out[n+1] = y
+        n += 2
+    }
+    n+1
+}

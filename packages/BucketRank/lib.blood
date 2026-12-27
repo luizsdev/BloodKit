@@ -1,0 +1,19 @@
+namespace bucketrank
+
+// Assign values to ordered histogram bins.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_bucketrank")
+pub fn bk_bucketrank(data:[i32], other:[i32], mut out:[u64]) -> u64 {
+    if out.len() < data.len() { return 0 }
+    for j in 0..other.len() { if j > 0 && other[j] <= other[j-1] { return 0 } }
+    for i in 0..data.len() {
+        let lo:u64 = 0
+        let hi = other.len()
+        while lo < hi {
+            let mid = lo+(hi-lo)/2
+            if data[i] < other[mid] { hi = mid } else { lo = mid+1 }
+        }
+        out[i] = lo
+    }
+    data.len()+1
+}

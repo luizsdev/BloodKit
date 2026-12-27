@@ -19,6 +19,16 @@ from textdistance import distance
 assert distance("kitten", "sitting") == 3
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py TextDistance` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Uint32Array([97, 98]), new Uint32Array([97, 98, 99]));
+console.log(result); // BigUint64Array
+```
+
 ## Native API
 
 ```blood

@@ -29,7 +29,7 @@
 </g>
 <g font-family="Menlo, monospace" font-size="17" letter-spacing="3">
 <text x="75" y="80" fill="#ff5b60">◆ OPEN SOURCE LIBRARIES</text>
-<text x="75" y="392" fill="#c1baca">BLOOD  /  C  /  PYTHON  /  SWIFT</text>
+<text x="75" y="392" letter-spacing="2" fill="#c1baca">BLOOD  /  C  /  PYTHON  /  NODE.JS  /  SWIFT</text>
 </g>
 <g font-family="Helvetica Neue, Arial, sans-serif">
 <text x="65" y="245" font-size="152" font-weight="800" letter-spacing="-5" fill="#fff6ed">Blood<tspan fill="#ff414f">Kit</tspan></text>

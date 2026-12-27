@@ -19,6 +19,16 @@ from rollingsum import totals
 assert totals([5, -4, 6, 8], 2) == [1, 2, 14]
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py RollingSum` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Int32Array([5, -4, 6, 8]), 2);
+console.log(result); // BigInt64Array
+```
+
 ## Native API
 
 ```blood

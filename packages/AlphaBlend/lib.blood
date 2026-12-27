@@ -1,0 +1,15 @@
+namespace alphablend
+
+// Flatten RGBA onto a solid RGB background.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_alphablend")
+pub fn bk_alphablend(data:[u8], other:[u8], mut out:[u8]) -> u64 {
+    if data.len()%4 != 0 || other.len() != 3 || out.len() < data.len()/4*3 { return 0 }
+    for i in 0..(data.len()/4) {
+        let a = data[4*i+3].to_u64()
+        for j in 0..3 {
+            out[3*i+j] = ((data[4*i+j].to_u64()*a+other[j].to_u64()*(255-a)+127)/255).to_u8()
+        }
+    }
+    data.len()/4*3+1
+}

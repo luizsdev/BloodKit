@@ -1,0 +1,17 @@
+namespace polygonarea
+
+// Measure signed polygon area without floating-point rounding.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_polygonarea")
+pub fn bk_polygonarea(data:[i16], mut out:[i64]) -> u64 {
+    if data.len() < 6 || data.len()%2 != 0 || data.len() > 4294967296 || out.len() == 0 { return 0 }
+    let sum:i64 = 0
+    let j = data.len()-2
+    for k in 0..(data.len()/2) {
+        let i = k*2
+        sum += data[j].to_i64()*data[i+1].to_i64()-data[i].to_i64()*data[j+1].to_i64()
+        j = i
+    }
+    out[0] = sum
+    2
+}

@@ -1,0 +1,16 @@
+namespace inverseorder
+
+// Invert a sort permutation to recover original row positions.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_inverseorder")
+pub fn bk_inverseorder(data:[i32], mut out:[i32]) -> u64 {
+    if data.len() > 2147483647 || out.len() < data.len() { return 0 }
+    for i in 0..data.len() { out[i] = -1 }
+    for i in 0..data.len() {
+        if data[i] < 0 || data[i].to_u64() >= data.len() { return 0 }
+        let j = data[i].to_u64()
+        if out[j] != -1 { return 0 }
+        out[j] = i.to_i32()
+    }
+    data.len()+1
+}

@@ -1,0 +1,10 @@
+{
+  "name": "bloodkit-local",
+  "private": true,
+  "license": "MIT",
+  "description": "Local Node-API builds for the BloodKit native library collection",
+  "scripts": {
+    "build": "python3 tools/build_node.py",
+    "test": "sh check.sh --node"
+  }
+}

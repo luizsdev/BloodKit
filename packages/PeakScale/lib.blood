@@ -1,0 +1,15 @@
+namespace peakscale
+
+// Normalize a mono PCM16 recording to a target peak.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_peakscale")
+pub fn bk_peakscale(data:[i16], option:u64, mut out:[i16]) -> u64 {
+    if option > 32767 || out.len() < data.len() { return 0 }
+    let peak:i64 = 1
+    for i in 0..data.len() {
+        let x = data[i].to_i64()
+        peak = std.num.max(peak,std.num.max(x,-x))
+    }
+    for i in 0..data.len() { out[i] = (data[i].to_i64()*option.to_i64()/peak).to_i16() }
+    data.len()+1
+}

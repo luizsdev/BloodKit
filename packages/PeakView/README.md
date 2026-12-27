@@ -19,6 +19,16 @@ from peakview import peaks
 assert peaks([-5, 9, 4, -1], 3) == [-5, 9, -1, -1]
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py PeakView` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Int16Array([-5, 9, 4, -1]), 3);
+console.log(result); // Int16Array
+```
+
 ## Native API
 
 ```blood

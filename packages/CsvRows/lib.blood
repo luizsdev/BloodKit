@@ -1,0 +1,19 @@
+namespace csvrows
+
+// Index CSV records while respecting quoted newlines.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_csvrows")
+pub fn bk_csvrows(data:[u8], mut out:[u64]) -> u64 {
+    if out.len() < data.len() { return 0 }
+    let quoted = false
+    let n:u64 = 0
+    for i in 0..data.len() {
+        if i == 0 || (data[i-1] == 10 && !quoted) {
+            out[n] = i
+            n += 1
+        }
+        if data[i] == 34 { quoted = !quoted }
+    }
+    if quoted { return 0 }
+    n+1
+}

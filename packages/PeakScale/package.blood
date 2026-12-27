@@ -1,0 +1,5 @@
+Package {
+    name: "peakscale"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["bk_peakscale"] }
+}

@@ -1,0 +1,22 @@
+namespace gapfill
+
+// Interpolate internal gaps in integer time series.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_gapfill")
+pub fn bk_gapfill(data:[i32], mut out:[i32]) -> u64 {
+    if out.len() < data.len() || data.len() > 2147483647 { return 0 }
+    let missing:i32 = -2147483647-1
+    let prev = data.len()
+    for i in 0..data.len() {
+        out[i] = data[i]
+        if data[i] == missing { continue }
+        if prev < i {
+            let step = data[i].to_i64()-data[prev].to_i64()
+            for k in (prev+1)..i {
+                out[k] = (data[prev].to_i64()+step*(k-prev).to_i64()/(i-prev).to_i64()).to_i32()
+            }
+        }
+        prev = i
+    }
+    data.len()+1
+}

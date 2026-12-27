@@ -1,0 +1,20 @@
+namespace blockpower
+
+// Measure mean squared PCM16 energy by block.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_blockpower")
+pub fn bk_blockpower(data:[i16], option:u64, mut out:[u64]) -> u64 {
+    if option == 0 || option > 4294967295 || out.len() < data.len() { return 0 }
+    let sum:u64 = 0
+    let n:u64 = 0
+    for i in 0..data.len() {
+        let x = data[i].to_i64()
+        sum += (x*x).to_u64()
+        if i%option == option-1 || i+1 == data.len() {
+            out[n] = sum/(i%option+1)
+            n += 1
+            sum = 0
+        }
+    }
+    n+1
+}

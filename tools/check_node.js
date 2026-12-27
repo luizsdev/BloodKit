@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..', 'packages');
+const names = fs.readdirSync(root).filter(name => fs.existsSync(path.join(root, name, 'lib.blood')));
+for (const name of names) require(path.join(root, name, 'example.js'));
+const lines = require('../packages/LineIndex');
+assert.deepEqual([...lines(Buffer.from('a\nb'))], [0n, 2n]);
+assert.deepEqual([...lines(new Uint8Array(0))], [0n]);
+assert.throws(() => lines(new Int32Array(10)), TypeError);
+assert.throws(() => lines(new Uint8Array(new SharedArrayBuffer(3))), TypeError);
+assert.throws(() => require('../packages/GridSnap')(Int32Array.of(2), 0), TypeError);
+assert.throws(() => require('../packages/InverseOrder')(Int32Array.of(1, 1)), TypeError);
+assert.throws(() => require('../packages/CsvRows')(Buffer.from('"bad')), TypeError);
+assert.throws(() => require('../packages/BoxClip')(Int32Array.of(1), Int32Array.of(1,2,3,4)), TypeError);
+assert.deepEqual([...require('../packages/ByteRuns')(new Uint8Array(256))], [255,0,1,0]);
+console.log('Node.js examples passed for ' + names.length + ' packages, including boundary checks.');

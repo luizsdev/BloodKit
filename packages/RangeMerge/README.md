@@ -19,6 +19,16 @@ from rangemerge import merge
 assert merge([-3, 0, 0, 4, 2, 6, 8, 9]) == [-3, 6, 8, 9]
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py RangeMerge` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Int32Array([-3, 0, 0, 4, 2, 6, 8, 9]));
+console.log(result); // Int32Array
+```
+
 ## Native API
 
 ```blood

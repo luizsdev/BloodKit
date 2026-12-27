@@ -1,0 +1,44 @@
+#include <node_api.h>
+#include <math.h>
+#include "@NAME@.h"
+
+#define REQUIRE(ok) do { if (!(ok)) { \
+    napi_throw_type_error(env, NULL, "Invalid @NAME@ input, capacity or kernel result"); \
+    return NULL; \
+} } while (0)
+#define NUMBER(i, lo, hi) \
+    double num##i; \
+    REQUIRE(napi_get_value_double(env, args[i], &num##i) == napi_ok && \
+            num##i >= (lo) && num##i <= (hi) && trunc(num##i) == num##i)
+#define INPUT(i, type) \
+    size_t len##i; void *ptr##i; napi_typedarray_type kind##i; \
+    napi_value buf##i; bool regular##i; type##_t zero##i = 0; \
+    REQUIRE(napi_get_typedarray_info(env, args[i], &kind##i, &len##i, &ptr##i, &buf##i, NULL) == napi_ok && \
+            kind##i == napi_##type##_array && napi_is_arraybuffer(env, buf##i, &regular##i) == napi_ok && regular##i); \
+    if (len##i == 0) ptr##i = &zero##i; \
+    REQUIRE(ptr##i != NULL)
+
+static napi_value query(napi_env env, napi_callback_info info) {
+    size_t argc = @COUNT@ + 2;
+    napi_value args[@COUNT@ + 2], buffer, result;
+    REQUIRE(napi_get_cb_info(env, info, &argc, args, NULL, NULL) == napi_ok && argc == @COUNT@ + 1);
+    NUMBER(0, 1, 2147483647);
+    size_t capacity = (size_t)num0;
+    REQUIRE(capacity <= SIZE_MAX / sizeof(@RESULT@_t));
+    void *out;
+    REQUIRE(napi_create_arraybuffer(env, capacity * sizeof(@RESULT@_t), &out, &buffer) == napi_ok);
+@CHECK@
+    REQUIRE(blood_thread_enter() == 0);
+    uint64_t n = bk_@NAME@(@ARGS@, out, capacity);
+    blood_thread_leave();
+    REQUIRE(n && n - 1 <= capacity);
+    REQUIRE(napi_create_typedarray(env, napi_@TYPED@_array, n - 1, buffer, 0, &result) == napi_ok);
+    return result;
+}
+
+NAPI_MODULE_INIT() {
+    (void)exports;
+    napi_value fn;
+    REQUIRE(napi_create_function(env, "query", NAPI_AUTO_LENGTH, query, NULL, &fn) == napi_ok);
+    return fn;
+}

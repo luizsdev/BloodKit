@@ -19,6 +19,16 @@ from lineindex import starts
 assert starts(b"a\r\nb\rc\n") == [0, 3, 5, 7]
 ```
 
+## Node.js
+
+From this package directory in a BloodKit checkout, run `python3 ../../tools/build_node.py LineIndex` and `node example.js`. See the [Node prerequisites](../../README.md#nodejs).
+
+```js
+const run = require('./index.js');
+const result = run(new Uint8Array([65, 13, 10, 66, 10]));
+console.log(result); // BigUint64Array
+```
+
 ## Native API
 
 ```blood

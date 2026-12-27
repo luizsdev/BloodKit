@@ -1,0 +1,25 @@
+namespace boxclip
+
+// Clip bounding boxes to a viewport.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_boxclip")
+pub fn bk_boxclip(data:[i32], other:[i32], mut out:[i32]) -> u64 {
+    if data.len()%4 != 0 || other.len() != 4 || out.len() < data.len() { return 0 }
+    if other[0] >= other[2] || other[1] >= other[3] { return 0 }
+    for k in 0..(data.len()/4) {
+        let i = k*4
+        let a = std.num.max(data[i],other[0])
+        let b = std.num.max(data[i+1],other[1])
+        let c = std.num.min(data[i+2],other[2])
+        let d = std.num.min(data[i+3],other[3])
+        if a < c && b < d {
+            out[i] = a
+            out[i+1] = b
+            out[i+2] = c
+            out[i+3] = d
+        } else {
+            for j in 0..4 { out[i+j] = 0 }
+        }
+    }
+    data.len()+1
+}

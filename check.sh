@@ -1,9 +1,14 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-for dir in packages/*; do
-    "$dir/build.sh"
-done
+if [ "${1:-}" = "--node" ]; then
+    python3 tools/build_node.py
+    node tools/check_node.js
+else
+    for dir in packages/*; do
+        "$dir/build.sh"
+    done
+fi
 python3 - <<'PY'
 import runpy
 import sys
