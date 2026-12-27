@@ -13,7 +13,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Retrieve and verify reviewed 0.1.2 distributions
+      - name: Retrieve and verify reviewed 0.2.0 distributions
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -25,8 +25,8 @@ jobs:
             gh api "repos/luizsdev/BloodKit/git/blobs/$1" -H 'Accept: application/vnd.github.raw+json' > "$2"
             printf '%s  %s\n' "$3" "$2" | sha256sum --check --strict
           }
-          fetch befc3a5c28067405fadb3c180950018714347dff bloodkit-0.1.2-py3-none-macosx_15_0_arm64.whl c79e82c8c192ca5b71646bbde64812e9062b483cfa30689fca591e723cc1086b
-          fetch 00a88cd261927c06dc07ba7f1110d473f33555bd bloodkit-0.1.2.tar.gz 47a2b3c65d9924f342766c87f62e19e6588c6d24e0e52001940e78fdbb650063
+          fetch 72770d945a17ae18d9aa36d00cafd8f909d31e41 bloodkit-0.2.0-py3-none-macosx_15_0_arm64.whl 772e426dd90a7499b89ecc709b19249184ff90b1fd0c4c41520eeb15f36ef863
+          fetch d45132b8b3880f9bbff8e94eb8a9dd65098a7a32 bloodkit-0.2.0.tar.gz e5b13cea84f25339dddff49cadd2f32073d05ab43ce8dbf403a35e834d250453
 
       - name: Publish via PyPI Trusted Publishing
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
