@@ -51,6 +51,9 @@ To list all modules, run `node -p "Object.keys(require('bloodkit'))"`. Module na
 
 ### Python 3.9+
 
+The [PyPI build and release guide](PYPI.md) covers the upcoming pip package.
+Until it is published, use the GitHub download below.
+
 Use the v0.1.0 wheel with an arm64 Python interpreter in a virtual environment.
 
 ```sh
