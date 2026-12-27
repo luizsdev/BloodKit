@@ -1,17 +1,32 @@
 ![BloodKit — Small libraries. Measured performance.](assets/banner.svg)
 
-[![npm version](https://img.shields.io/npm/v/bloodkit.svg)](https://www.npmjs.com/package/bloodkit)
-[![PyPI version](https://img.shields.io/badge/PyPI-0.2.0-blue.svg)](https://pypi.org/project/bloodkit/)
+[![SwiftPM 0.2.0](https://img.shields.io/badge/SwiftPM-0.2.0-F05138.svg)](https://github.com/luizsdev/BloodKit/releases/tag/v0.2.0)
+[![npm 0.2.0](https://img.shields.io/badge/npm-0.2.0-CB3837.svg)](https://www.npmjs.com/package/bloodkit/v/0.2.0)
+[![PyPI 0.2.0](https://img.shields.io/badge/PyPI-0.2.0-blue.svg)](https://pypi.org/project/bloodkit/0.2.0/)
 
-**BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native modules for Swift, Node.js, Python and C, three additional Swift packages and one experimental gesture simulator.
+**BloodKit** provides 46 native [Blood](https://blood-lang.org/) modules for images, audio, text, time series, tables and geometry. Use them from Swift, JavaScript, TypeScript, Python or C.
 
-[Swift Package Manager](#bloodkit-for-swiftpm) · [JavaScript](#javascript) · [TypeScript](#typescript) · [Python](#python-39) · [Build from source](#native-packages) · [C](#use-the-c-abi) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
+## Install BloodKit 0.2.0
 
-## Prebuilt for macOS 15+ on Apple Silicon
+All three prebuilt packages target **macOS 15+ on Apple Silicon** and include the native libraries. No Blood compiler is required.
+
+| Runtime | Install | Examples |
+| --- | --- | --- |
+| Swift 6+ | `.package(url: "https://github.com/luizsdev/BloodKit.git", exact: "0.2.0")` | [SwiftPM and Xcode](#bloodkit-for-swiftpm) |
+| Node.js 20+ | `npm install bloodkit` | [JavaScript](#javascript) · [TypeScript](#typescript) |
+| Python 3.9+ | `python3 -m pip install bloodkit` | [Python](#python-39) |
+
+In Xcode, paste `https://github.com/luizsdev/BloodKit.git` into **Add Package Dependencies**, choose **Exact Version** `0.2.0` and link **BloodKit**.
+
+```swift
+import BloodKit
+
+let distance = try TextDistance.distance("kitten", "sitting") // 3
+```
+
+[All 46 modules](#native-packages) · [Swift API index](SWIFT.md) · [Build from source](#native-packages) · [C ABI](#use-the-c-abi) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
 
 ### Install from npm
-
-Use **Node.js 20+** on Apple Silicon. The [bloodkit npm package](https://www.npmjs.com/package/bloodkit) includes all 46 native modules and their TypeScript declarations. No Blood compiler is required.
 
 ```sh
 npm install bloodkit
@@ -35,7 +50,7 @@ console.log([...LineIndex(Buffer.from('one\ntwo'))]); // [0n, 4n]
 
 ### TypeScript
 
-Types are included from v0.1.1 onward. For CommonJS, target ES2020 or newer.
+The npm package includes declarations for the root and all 46 modules. For CommonJS, target ES2020 or newer.
 
 ```ts
 import kit = require('bloodkit');
@@ -70,7 +85,7 @@ For any module, replace the Node example's local import with `require('bloodkit/
 
 See the [Python build and release guide](PYPI.md) for source requirements and verification.
 
-The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0.1.0) includes the original Python wheel and Node.js archive. To verify a v0.1.0 download, save [SHA256SUMS](https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/SHA256SUMS) alongside it and compare its entry with `shasum -a 256 <filename>`. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. The Swift package uses its own static XCFramework. StrutMotion remains separate.
+Verified on Apple Silicon with Swift 6.4.4, Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested.
 
 ## Native packages
 
@@ -147,7 +162,7 @@ Run `./check.sh` from the repository root with a C compiler, Python and Blood on
 On Apple Silicon with the Node build prerequisites, `python3 tools/distribute.py` builds both archives and writes checksums in `dist/`. The local build version comes from [tools/version.txt](tools/version.txt). The script uses npm pack and does not publish.
 
 - `python3 tools/check_dist.py --extract` runs the Node and Python examples from unpacked local archives without installing anything. Use `--version 0.1.0` for older archives or `--dist PATH` for another directory.
-- `python3 tools/check_dist.py` tests actual installs in a temporary npm project and Python virtual environment. Add `--remote` to download and test the GitHub release (defaults to v0.1.2).
+- `python3 tools/check_dist.py` tests actual installs in a temporary npm project and Python virtual environment. The `--remote` option checks the older v0.1.2 GitHub archives. For 0.2.0 use npm and PyPI as shown above.
 
 These experimental packages share the repository [MIT license](LICENSE). When redistributing compiled libraries, review the runtime license and third-party notices in your Blood installation. The measurements below cover separate Swift projects. Native package speedups have not been measured.
 
