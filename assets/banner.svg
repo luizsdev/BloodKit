@@ -1,0 +1,38 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1280" height="460" viewBox="0 0 1280 460">
+<title>BloodKit — Small libraries. Measured performance.</title>
+<defs>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#ffaca8" opacity=".25"/></pattern>
+<radialGradient id="halo"><stop stop-color="#8d062b"/><stop offset="1" stop-color="#100e15"/></radialGradient>
+</defs>
+<rect width="1280" height="460" fill="#100e15"/>
+<ellipse cx="1010" cy="230" rx="430" ry="450" fill="url(#halo)"/>
+<rect x="660" width="620" height="460" fill="url(#dots)"/>
+<path stroke="#ff7373" opacity=".32" fill="none" d="M680 0L1280 317M680 460L1280 143M821 0L1280 242M821 460L1280 218"/>
+<g transform="translate(779 8) scale(.94)">
+<defs>
+<linearGradient id="face" x1=".15" y1="0" x2=".8" y2="1">
+<stop stop-color="#ffad89"/><stop offset=".29" stop-color="#ff544c"/><stop offset=".7" stop-color="#ff123e"/><stop offset="1" stop-color="#bc0035"/>
+</linearGradient>
+<linearGradient id="edge">
+<stop stop-color="#9e0027"/><stop offset=".46" stop-color="#ff2045"/><stop offset=".5" stop-color="#ff7780"/><stop offset=".51" stop-color="#b90034"/><stop offset="1" stop-color="#5b001b"/>
+</linearGradient>
+<g id="layer">
+<path fill="url(#edge)" d="M38 144H442V177Q442 186 429 193L257 284Q240 293 223 284L51 193Q38 186 38 177Z"/>
+<path fill="url(#face)" stroke="#ff7981" stroke-width="2" d="M51 128L223 37Q240 28 257 37L429 128Q455 142 429 156L257 247Q240 256 223 247L51 156Q25 142 51 128Z"/>
+</g>
+</defs>
+<use xlink:href="#layer" y="153" opacity=".58"/>
+<use xlink:href="#layer" y="78" opacity=".84"/>
+<use xlink:href="#layer"/>
+<path fill="#200515" d="M240 65C214 102 161 126 161 151C161 211 319 211 319 151C319 126 266 102 240 65Z"/>
+<path fill="none" stroke="#ff594f" stroke-width="10" stroke-linecap="round" d="M186 151Q193 169 228 172"/>
+</g>
+<g font-family="Menlo, monospace" font-size="17" letter-spacing="3">
+<text x="75" y="80" fill="#ff5b60">◆ OPEN SOURCE LIBRARIES</text>
+<text x="75" y="392" fill="#c1baca">BLOOD + SWIFT  /  macOS</text>
+</g>
+<g font-family="Helvetica Neue, Arial, sans-serif">
+<text x="65" y="245" font-size="152" font-weight="800" letter-spacing="-5" fill="#fff6ed">Blood<tspan fill="#ff414f">Kit</tspan></text>
+<text x="75" y="308" font-size="32" letter-spacing="-.6" fill="#eee7e4">Small libraries. Measured performance.</text>
+</g>
+</svg>
