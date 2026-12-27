@@ -1,0 +1,32 @@
+name: Publish BloodKit to PyPI
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'luizsdev/BloodKit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Retrieve and verify reviewed 0.1.2 distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          fetch() {
+            gh api "repos/luizsdev/BloodKit/git/blobs/$1" -H 'Accept: application/vnd.github.raw+json' > "$2"
+            printf '%s  %s\n' "$3" "$2" | sha256sum --check --strict
+          }
+          fetch befc3a5c28067405fadb3c180950018714347dff bloodkit-0.1.2-py3-none-macosx_15_0_arm64.whl c79e82c8c192ca5b71646bbde64812e9062b483cfa30689fca591e723cc1086b
+          fetch 00a88cd261927c06dc07ba7f1110d473f33555bd bloodkit-0.1.2.tar.gz 47a2b3c65d9924f342766c87f62e19e6588c6d24e0e52001940e78fdbb650063
+
+      - name: Publish via PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
