@@ -1,29 +1,61 @@
 ![BloodKit — Small libraries. Measured performance.](assets/banner.svg)
 
+[![npm version](https://img.shields.io/npm/v/bloodkit.svg)](https://www.npmjs.com/package/bloodkit)
+
 **BloodKit** is a collection of 50 open-source projects for developers working with [Blood](https://blood-lang.org/). Choose from 46 native packages for Node.js, Python and C, three Swift packages and one experimental gesture simulator.
 
-[Node.js](#nodejs) · [Python](#try-one-in-python) · [C](#use-the-c-abi) · [Swift](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
+[JavaScript](#javascript) · [TypeScript](#typescript) · [Python](#python-39) · [Build from source](#native-packages) · [C](#use-the-c-abi) · [Swift](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
 
 ## Prebuilt for macOS 15+ on Apple Silicon
 
-Install all 46 native BloodKit modules without a compiler. Pick the command for your runtime. These archives are hosted on GitHub Releases.
+### Install from npm
 
-### Node.js 20+
+Use **Node.js 20+** on Apple Silicon. The [bloodkit npm package](https://www.npmjs.com/package/bloodkit) includes all 46 native modules and their TypeScript declarations. No Blood compiler is required.
 
 ```sh
-npm install https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/bloodkit-0.1.0.tgz
+npm install bloodkit
 ```
+
+If you use Rosetta, check that `node -p "process.platform + ' ' + process.arch"` prints `darwin arm64`. For other targets, see [building from source](#native-packages).
+
+### JavaScript
+
+Save this CommonJS example as `example.cjs` and run `node example.cjs`.
 
 ```js
 const distance = require('bloodkit/TextDistance');
+const { LineIndex } = require('bloodkit');
+
 console.log(distance('kitten', 'sitting')[0]); // 3n
+console.log([...LineIndex(Buffer.from('one\ntwo'))]); // [0n, 4n]
 ```
+
+`TextDistance` counts edits between Unicode code point sequences. `LineIndex` returns the starting byte offset of each line. Both return a `BigUint64Array`, so the values are JavaScript BigInts.
+
+### TypeScript
+
+Types are included from v0.1.1 onward. For CommonJS, target ES2020 or newer.
+
+```ts
+import kit = require('bloodkit');
+import distance = require('bloodkit/TextDistance');
+
+const score: bigint = distance('kitten', 'sitting')[0];
+const starts: BigUint64Array = kit.LineIndex(new Uint8Array([65, 10, 66]));
+console.log(score, [...starts]); // 3n [0n, 2n]
+```
+
+In native Node ESM, use `import kit from 'bloodkit'` and call `kit.LineIndex(...)`, or import the explicit file with `import lines from 'bloodkit/LineIndex/index.js'`. Node ESM does not resolve the CommonJS directory shorthand.
+
+To list all modules, run `node -p "Object.keys(require('bloodkit'))"`. Module names are case-sensitive.
 
 ### Python 3.9+
 
-Use a virtual environment.
+Use the v0.1.0 wheel with an arm64 Python interpreter in a virtual environment.
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python3 -m pip install https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/bloodkit-0.1.0-py3-none-macosx_15_0_arm64.whl
 ```
 
@@ -34,7 +66,7 @@ print(distance("kitten", "sitting"))  # 3
 
 For any module, replace the Node example's local import with `require('bloodkit/PackageName')` or prefix the Python example's import with `bloodkit.`. For example, use `from bloodkit.grayplane import run`.
 
-Both archives include runtime notices. SHA256SUMS covers the two downloads. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. Swift packages and StrutMotion remain separate.
+The [v0.1.0 GitHub release](https://github.com/luizsdev/BloodKit/releases/tag/v0.1.0) also includes the original Node.js archive. To verify a v0.1.0 download, save [SHA256SUMS](https://github.com/luizsdev/BloodKit/releases/download/v0.1.0/SHA256SUMS) alongside it and compare its entry with `shasum -a 256 <filename>`. Tested on Apple Silicon macOS 27.4 with Node.js 26.15.1 and Python 3.15.3. Earlier compatible versions have not been tested. Swift packages and StrutMotion remain separate.
 
 ## Native packages
 
