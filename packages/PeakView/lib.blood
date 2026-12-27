@@ -1,0 +1,25 @@
+namespace peakview
+
+// Downsample mono PCM16 into min/max pairs for waveform drawing.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_peakview")
+pub fn bk_peakview(samples:[i16], block:u64, mut out:[i16]) -> u64 {
+    if block == 0 { return 0 }
+    let n:u64 = 0
+    let i:u64 = 0
+    while i < samples.len() {
+        if n+2 > out.len() { return 0 }
+        let end = i+std.num.min(block,samples.len()-i)
+        let lo = samples[i]
+        let hi = lo
+        while i < end {
+            lo = std.num.min(lo,samples[i])
+            hi = std.num.max(hi,samples[i])
+            i += 1
+        }
+        out[n] = lo
+        out[n+1] = hi
+        n += 2
+    }
+    n+1
+}

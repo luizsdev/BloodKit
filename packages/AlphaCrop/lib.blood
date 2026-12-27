@@ -1,0 +1,25 @@
+namespace alphacrop
+
+// Trim transparent borders from RGBA sprites.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_alphacrop")
+pub fn bk_alphacrop(rgba:[u8], width:u64, threshold:u8, mut out:[u64]) -> u64 {
+    if width == 0 || rgba.len()%4 != 0 || (rgba.len()/4)%width != 0 || threshold == 0 || out.len() < 4 { return 0 }
+    let left = width
+    let right:u64 = 0
+    let top = rgba.len()
+    let bottom:u64 = 0
+    for i in 0..(rgba.len()/4) {
+        if rgba[i*4+3] < threshold { continue }
+        left = std.num.min(left,i%width)
+        right = std.num.max(right,i%width+1)
+        top = std.num.min(top,i/width)
+        bottom = i/width+1
+    }
+    if right == 0 { return 1 }
+    out[0] = left
+    out[1] = top
+    out[2] = right
+    out[3] = bottom
+    5
+}

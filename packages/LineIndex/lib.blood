@@ -1,0 +1,21 @@
+namespace lineindex
+
+// Index byte offsets of line starts in logs and source files.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_lineindex")
+pub fn bk_lineindex(data:[u8], mut out:[u64]) -> u64 {
+    if out.len() == 0 { return 0 }
+    out[0] = 0
+    let n:u64 = 1
+    let i:u64 = 0
+    while i < data.len() {
+        let c = data[i]
+        i += 1
+        if c != 10 && c != 13 { continue }
+        if c == 13 && i < data.len() && data[i] == 10 { i += 1 }
+        if n >= out.len() { return 0 }
+        out[n] = i
+        n += 1
+    }
+    n+1
+}

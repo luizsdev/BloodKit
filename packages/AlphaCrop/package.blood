@@ -1,0 +1,5 @@
+Package {
+    name: "alphacrop"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["bk_alphacrop"] }
+}

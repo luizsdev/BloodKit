@@ -1,0 +1,36 @@
+namespace pixeldiff
+
+// Find the bounding box and pixel count of changes between two RGBA frames.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_pixeldiff")
+pub fn bk_pixeldiff(a:[u8], b:[u8], width:u64, threshold:u8, mut out:[u64]) -> u64 {
+    if width == 0 || a.len() != b.len() || a.len()%4 != 0 || (a.len()/4)%width != 0 || threshold == 0 || out.len() < 5 { return 0 }
+    let count:u64 = 0
+    let left = width
+    let top = a.len()
+    let right:u64 = 0
+    let bottom:u64 = 0
+    for i in 0..(a.len()/4) {
+        for c in 0..4 {
+            let j = i*4+c
+            let delta = a[j].to_i32()-b[j].to_i32()
+            if delta >= threshold.to_i32() || delta <= -threshold.to_i32() {
+                let x = i%width
+                let y = i/width
+                left = std.num.min(left,x)
+                right = std.num.max(right,x+1)
+                top = std.num.min(top,y)
+                bottom = y+1
+                count += 1
+                break
+            }
+        }
+    }
+    if count == 0 { return 1 }
+    out[0] = left
+    out[1] = top
+    out[2] = right
+    out[3] = bottom
+    out[4] = count
+    6
+}

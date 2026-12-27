@@ -1,0 +1,20 @@
+namespace rollingsum
+
+// Calculate sliding window totals over signed sensor readings.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_rollingsum")
+pub fn bk_rollingsum(values:[i32], window:u64, mut out:[i64]) -> u64 {
+    if window == 0 || window > 2147483647 { return 0 }
+    let sum:i64 = 0
+    let n:u64 = 0
+    for i in 0..values.len() {
+        if i >= window { sum -= values[i-window].to_i64() }
+        sum += values[i].to_i64()
+        if i+1 >= window {
+            if n >= out.len() { return 0 }
+            out[n] = sum
+            n += 1
+        }
+    }
+    n+1
+}

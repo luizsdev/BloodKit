@@ -1,0 +1,18 @@
+namespace colorbins
+
+// Count coarse RGB colors in an RGBA image while ignoring transparent pixels.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_colorbins")
+pub fn bk_colorbins(rgba:[u8], mut out:[u64]) -> u64 {
+    if rgba.len()%4 != 0 || out.len() < 512 { return 0 }
+    for i in 0..512 { out[i] = 0 }
+    for k in 0..(rgba.len()/4) {
+        let i = k*4
+        if rgba[i+3] == 0 { continue }
+        let r = rgba[i].to_u64()/32
+        let g = rgba[i+1].to_u64()/32
+        let b = rgba[i+2].to_u64()/32
+        out[r*64+g*8+b] += 1
+    }
+    513
+}

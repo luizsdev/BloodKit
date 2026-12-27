@@ -1,0 +1,30 @@
+# PeakView
+
+Downsample mono PCM16 into min/max pairs for waveform drawing.
+
+Each block of positive size produces two signed samples, minimum first. Includes a final partial block. Reserve twice the rounded-up block count.
+
+## Try it
+
+Run from this directory with Blood 0.0.23 and Python 3.9+.
+
+```sh
+./build.sh
+python3 example.py
+```
+
+```python
+from peakview import peaks
+
+assert peaks([-5, 9, 4, -1], 3) == [-5, 9, -1, -1]
+```
+
+## Native API
+
+```blood
+bk_peakview(samples:[i16], block:u64, mut out:[i16]) -> u64
+```
+
+Use the generated **build/peakview.h** from C. Slice lengths count elements. Pass non-null pointers, even for empty inputs, and a separate writable output buffer. A successful call returns the number of valid output elements plus one. Zero means invalid input, insufficient capacity or runtime failure. Discard the output on failure.
+
+[Build, runtime and licensing notes](../../README.md#native-packages)

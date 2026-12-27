@@ -1,10 +1,51 @@
 ![BloodKit — Small libraries. Measured performance.](assets/banner.svg)
 
-**BloodKit** is a collection of independent macOS libraries exploring where [Blood](https://blood-lang.org/) can speed up Swift apps. Pick one package, run its benchmarks, and see what changes on your hardware.
+**BloodKit** brings small [Blood](https://blood-lang.org/) libraries to Python, C and Swift. Crop a sprite, draw a waveform or compare a million search candidates. Each package solves one problem and provides usage examples.
 
-[Packages](#packages) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
+[10 native packages](#native-packages) · [3 Swift packages](#swift-packages) · [Benchmarks](#benchmarks) · [Gesture lab](#gesture-lab)
 
-## Packages
+## Native packages
+
+Each folder is an independent package (version 0.1.0) written in Blood with a C ABI and a local Python binding using only the standard library. No Swift or Apple frameworks are required by these kernels.
+
+| Package | Use it to |
+| --- | --- |
+| [PixelDiff](packages/PixelDiff) | Find the bounding box and pixel count of changes between two RGBA frames. |
+| [AlphaCrop](packages/AlphaCrop) | Trim transparent borders from RGBA sprites. |
+| [WaveGate](packages/WaveGate) | Find active spans in mono PCM16 audio using separate opening and closing levels. |
+| [PeakView](packages/PeakView) | Downsample mono PCM16 into min/max pairs for waveform drawing. |
+| [TextDistance](packages/TextDistance) | Compute Levenshtein distance between two Unicode code point sequences. |
+| [LineIndex](packages/LineIndex) | Index byte offsets of line starts in logs and source files. |
+| [RangeMerge](packages/RangeMerge) | Coalesce overlapping or adjacent intervals in sorted timelines. |
+| [ByteRuns](packages/ByteRuns) | Encode repeated bytes into count/value pairs for simple masks. |
+| [RollingSum](packages/RollingSum) | Calculate sliding window totals over signed sensor readings. |
+| [ColorBins](packages/ColorBins) | Count coarse RGB colors in an RGBA image while ignoring transparent pixels. |
+
+### Try one in Python
+
+Install Blood 0.0.23 and Python 3.9+ first. Build from source on the machine that will run the library.
+
+```sh
+git clone https://github.com/luizsdev/BloodKit.git
+cd BloodKit/packages/TextDistance
+./build.sh
+python3 example.py
+python3 -c 'from textdistance import distance; print(distance("kitten", "sitting"))'
+```
+
+The last command prints **3**. Import the local module from its package directory after building. Python bindings copy inputs and outputs. For large buffers, measure conversion time or call the C ABI directly.
+
+### Use the C ABI
+
+Each build produces a shared library and a header in the package's build directory. Follow the [LineIndex C example](packages/LineIndex/example.c). On each calling thread, check that blood_thread_enter() returns zero before invoking the kernel, then call blood_thread_leave() after a successful entry. When hosting multiple libraries, resolve runtime functions on the same library handle as the kernel. The Python modules do this for you.
+
+### Compatibility and checks
+
+Run `./check.sh` from the repository root with a C compiler, Python and Blood on PATH. It builds all ten libraries, runs the Python examples in one process and links a C client. Tested on Apple Silicon macOS with Blood 0.0.23. The scripts also have a Linux build path, currently unverified. No Windows build script or prebuilt native packages are included.
+
+These experimental packages share the repository [MIT license](LICENSE). When redistributing compiled libraries, review the runtime license and third-party notices in your Blood installation. The measurements below cover separate Swift projects. Native package speedups have not been measured.
+
+## Swift packages
 
 All three Swift packages ship with a compiled Blood kernel and a Swift implementation. You can use them without installing the Blood compiler.
 
@@ -14,7 +55,7 @@ All three Swift packages ship with a compiled Blood kernel and a Swift implement
 | Pick objects under a cursor or select a region on a canvas | [RectIndex](https://github.com/luizsdev/RectIndex) | Swift, with optional Blood |
 | Find what changed in a window after a UI action | [WindowDelta](https://github.com/luizsdev/WindowDelta) | Blood SIMD with Swift fallback |
 
-## Quick start
+### Swift quick start
 
 In Xcode, choose **File → Add Package Dependencies** and paste the URL of an individual repository. For example, add the following dependency to Package.swift and link the RectIndex product.
 
@@ -31,7 +72,7 @@ print(selection.ids.sorted()) // [0, 1]
 print(selection.backend)      // The engine that handled the query
 ```
 
-Each library has its own releases. This repository is the directory.
+Each Swift library has its own repository and releases.
 
 ## Benchmarks
 

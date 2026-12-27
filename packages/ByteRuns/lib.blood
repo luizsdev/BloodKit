@@ -1,0 +1,20 @@
+namespace byteruns
+
+// Encode repeated bytes into count/value pairs for simple masks.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_byteruns")
+pub fn bk_byteruns(data:[u8], mut out:[u8]) -> u64 {
+    let n:u64 = 0
+    let i:u64 = 0
+    while i < data.len() {
+        if n+2 > out.len() { return 0 }
+        let start = i
+        let value = data[i]
+        i += 1
+        while i < data.len() && i-start < 255 && data[i] == value { i += 1 }
+        out[n] = (i-start).to_u8()
+        out[n+1] = value
+        n += 2
+    }
+    n+1
+}

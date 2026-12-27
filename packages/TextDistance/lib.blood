@@ -1,0 +1,21 @@
+namespace textdistance
+
+// Compute Levenshtein distance between two Unicode code point sequences.
+// Return the number of output elements plus one. Zero signals failure.
+@export("bk_textdistance")
+pub fn bk_textdistance(a:[u32], b:[u32], mut out:[u64]) -> u64 {
+    if out.len() <= b.len() { return 0 }
+    for j in 0..(b.len()+1) { out[j] = j }
+    for i in 0..a.len() {
+        let diagonal = out[0]
+        out[0] = i+1
+        for j in 0..b.len() {
+            let above = out[j+1]
+            let cost:u64 = if a[i] == b[j] { 0 } else { 1 }
+            out[j+1] = std.num.min(diagonal+cost,std.num.min(above,out[j])+1)
+            diagonal = above
+        }
+    }
+    out[0] = out[b.len()]
+    2
+}
